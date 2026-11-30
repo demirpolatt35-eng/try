@@ -4,15 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Demir Kontrol</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--mut:#667085;--line:#d9dde3;--acc:#c2410c;--ok:#15803d;--bad:#b91c1c;--na:#6b7280}
-@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--ink:#e6e8eb;--mut:#9aa3ae;--line:#323844;--acc:#fb923c;--ok:#4ade80;--bad:#f87171;--na:#9ca3af}}
+:root{--bg:#f3f4f6;--card:#fff;--ink:#1d2330;--mut:#5f6b7a;--line:#d6dbe1;--acc:#c2410c;--ok:#15803d;--bad:#b91c1c;--na:#6b7280;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--ink:#e6e8eb;--mut:#9aa3ae;--line:#323844;--acc:#fb923c;--ok:#22c55e;--bad:#ef4444;--na:#6b7280;--on:#111;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2128;--ink:#e6e8eb;--mut:#9aa3ae;--line:#323844;--acc:#fb923c;--ok:#22c55e;--bad:#ef4444;--na:#6b7280;--on:#111;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{padding:18px 16px 8px;max-width:980px;margin:auto}
+header{padding-block:18px 8px;max-width:980px;margin:auto}
 h1{margin:0;font-size:22px}h1 span{color:var(--acc)}
 header p{margin:4px 0 0;color:var(--mut);font-size:13px}
-main{max-width:980px;margin:auto;padding:0 16px 40px}
+main{max-width:980px;margin:auto;padding-block:0 40px}
+body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.warn{background:var(--bad);border-color:var(--bad);color:#fff}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
 h2{font-size:16px;margin:0 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
@@ -20,7 +25,7 @@ label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px
 input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%}
 textarea{min-height:60px;resize:vertical}
 button{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chk{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line)}
 .chk:first-of-type{border-top:0}
@@ -127,7 +132,7 @@ th{font-size:12px;color:var(--mut);font-weight:600}
   </div>
   <div class="row noprint" style="margin-top:12px">
     <button class="pri" id="save">Kaydet</button>
-    <button id="print">Yazdır / PDF</button>
+    <button id="print" class="localonly">Yazdır / PDF</button>
     <button id="neu">Yeni form</button>
   </div>
 </section>
@@ -135,7 +140,7 @@ th{font-size:12px;color:var(--mut);font-weight:600}
 <section class="noprint">
   <h2>6. Kayıtlı Kontroller</h2>
   <div class="tw"><table><thead><tr><th>Tarih</th><th>Proje</th><th>Blok/Kat</th><th>Eleman</th><th>Aks</th><th>Karar</th><th class="num">kg</th><th></th></tr></thead><tbody id="rec"></tbody></table></div>
-  <div class="row" style="margin-top:8px"><button id="csv">CSV indir</button></div>
+  <div class="row" style="margin-top:8px"><button id="csvcp">CSV kopyala (Excel'e yapıştır)</button><button id="csv" class="localonly">CSV indir</button></div>
 </section>
 </main>
 
@@ -161,6 +166,10 @@ const SPEC={
  "İstinat duvarı":[["Toprak tarafı paspayı ≥ 50 mm",""],["Barbakan/drenaj boşlukları bırakılmış",""],["Temel-duvar filizleri ve bindirmeler yeterli",""]],
 };
 const LS="demirKontrol.v1";
+const EMBED=(()=>{try{return window.self!==window.top}catch{return true}})();
+if(EMBED)document.querySelectorAll(".localonly").forEach(e=>e.hidden=true);
+function confirmBtn(b,msg,fn){if(b.dataset.arm){clearTimeout(b._t);delete b.dataset.arm;b.textContent=b.dataset.txt;b.classList.remove("warn");fn();return}
+ b.dataset.txt=b.textContent;b.dataset.arm=1;b.textContent=msg;b.classList.add("warn");b._t=setTimeout(()=>{delete b.dataset.arm;b.textContent=b.dataset.txt;b.classList.remove("warn")},3000)}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let state={info:{},checks:{},notes:{},rows:[]};
@@ -239,7 +248,7 @@ function renderRec(){
     <td class="row" style="flex-wrap:nowrap"><button>Aç</button><button title="Sil">×</button></td>`;
     const [o,d]=tr.querySelectorAll("button");
     o.onclick=()=>{state=JSON.parse(JSON.stringify(x));delete state.kg;state.id=x.id;load();window.scrollTo(0,0)};
-    d.onclick=()=>{if(confirm("Kayıt silinsin mi?")){R.splice(i,1);store.set(LS+".records",R);renderRec()}};
+    d.onclick=()=>confirmBtn(d,"Sil?",()=>{R.splice(i,1);store.set(LS+".records",R);renderRec()});
     T.appendChild(tr)});
 }
 function load(){writeInfo();renderList();renderRows();calcLap()}
@@ -251,7 +260,7 @@ $$("[data-k]").forEach(e=>e.addEventListener("input",save0));
 $("#addRow").onclick=()=>{const last=state.rows.at(-1);state.rows.push({poz:String(state.rows.length+1),d:last?.d||16,n:"",l:""});renderRows();save0()};
 $("#allok").onclick=()=>{items().forEach(([t])=>{if(!state.checks[t])state.checks[t]="ok"});renderList();save0()};
 $("#print").onclick=()=>window.print();
-$("#neu").onclick=()=>{if(confirm("Mevcut form temizlensin mi? (Kaydedilmemiş veriler silinir)")){blank();load();save0()}};
+$("#neu").onclick=e=>confirmBtn(e.target,"Emin misiniz? Tekrar basın",()=>{blank();load();save0()});
 $("#save").onclick=()=>{
   readInfo();const R=store.get(LS+".records",[]);
   const rec={...JSON.parse(JSON.stringify(state)),kg:calcRows(),id:state.id||Date.now()};
@@ -259,7 +268,7 @@ $("#save").onclick=()=>{
   state.id=rec.id;store.set(LS+".records",R);save0();renderRec();
   const b=$("#save");b.textContent="Kaydedildi ✓";setTimeout(()=>b.textContent="Kaydet",1500);
 };
-$("#csv").onclick=()=>{
+function csvText(){
   const R=store.get(LS+".records",[]);const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
   const lines=[["Tarih","Proje","Blok","Kat","Eleman","Aks","Beton","Çelik","Kontrol eden","Uygunsuz madde","Karar","Eksikler","Toplam kg"].map(q).join(";")];
   R.forEach(x=>{const f=x.info;const no=Object.entries(x.checks).filter(([,v])=>v==="no").map(([k])=>k+(x.notes[k]?` (${x.notes[k]})`:"")).join(" | ");
