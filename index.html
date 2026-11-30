@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demir Kontrol</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#1d2330;--mut:#5f6b7a;--line:#d6dbe1;--acc:#c2410c;--ok:#15803d;--bad:#b91c1c;--na:#6b7280;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--ink:#e6e8eb;--mut:#9aa3ae;--line:#323844;--acc:#fb923c;--ok:#22c55e;--bad:#ef4444;--na:#6b7280;--on:#111;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2128;--ink:#e6e8eb;--mut:#9aa3ae;--line:#323844;--acc:#fb923c;--ok:#22c55e;--bad:#ef4444;--na:#6b7280;--on:#111;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding-block:18px 8px;max-width:980px;margin:auto}
+h1{margin:0;font-size:22px}h1 span{color:var(--acc)}
+header p{margin:4px 0 0;color:var(--mut);font-size:13px}
+main{max-width:980px;margin:auto;padding-block:0 40px}
+body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.warn{background:var(--bad);border-color:var(--bad);color:#fff}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
+h2{font-size:16px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%}
+textarea{min-height:60px;resize:vertical}
+button{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chk{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.chk:first-of-type{border-top:0}
+.chk .t{font-size:14px}.chk .t small{display:block;color:var(--mut);font-size:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;height:fit-content}
+.seg button{border:0;border-radius:0;padding:5px 9px;font-size:13px}
+.seg button.on[data-v=ok]{background:var(--ok);color:#fff}
+.seg button.on[data-v=no]{background:var(--bad);color:#fff}
+.seg button.on[data-v=na]{background:var(--na);color:#fff}
+.chk input.note{grid-column:1/-1;display:none;font-size:13px}
+.chk.no input.note{display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+td input,td select{padding:5px}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.sum{font-weight:700}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px}
+.b-ok{background:var(--ok);color:#fff}.b-no{background:var(--bad);color:#fff}.b-pend{background:var(--na);color:#fff}
+.stat{font-size:13px;color:var(--mut)}
+.out{font-size:14px;margin-top:8px}
+.out b{font-size:16px}
+.tw{overflow-x:auto}
+@media print{button,.noprint{display:none!important}body{background:#fff;color:#000}section{break-inside:avoid;border-color:#999}.chk input.note{border:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Demir</span> Kontrol</h1>
+  <p>Beton dökümü öncesi donatı kontrol formu · TS 500 / TBDY 2018 esaslı · veriler bu cihazda saklanır</p>
+</header>
+<main>
+
+<section>
+  <h2>1. Genel Bilgiler</h2>
+  <div class="grid" id="info">
+    <label>Proje / İş<input data-k="proje"></label>
+    <label>Blok<input data-k="blok"></label>
+    <label>Kat / Kot<input data-k="kat"></label>
+    <label>Eleman
+      <select data-k="eleman" id="eleman">
+        <option>Temel (radye/sürekli)</option><option>Kolon</option><option>Perde</option>
+        <option>Kiriş</option><option>Döşeme</option><option>Merdiven</option><option>İstinat duvarı</option>
+      </select></label>
+    <label>Aks / Bölge<input data-k="aks"></label>
+    <label>Pafta / Proje no<input data-k="pafta"></label>
+    <label>Beton sınıfı
+      <select data-k="beton" id="beton">
+        <option>C25</option><option selected>C30</option><option>C35</option><option>C40</option><option>C45</option><option>C50</option>
+      </select></label>
+    <label>Donatı sınıfı<select data-k="celik"><option>B420C</option><option>B500C</option></select></label>
+    <label>Kontrol tarihi<input type="date" data-k="tarih"></label>
+    <label>Kontrol eden<input data-k="kontrol"></label>
+    <label>Yüklenici / Taşeron<input data-k="taseron"></label>
+    <label>Planlanan döküm<input type="datetime-local" data-k="dokum"></label>
+  </div>
+</section>
+
+<section>
+  <h2>2. Kontrol Listesi</h2>
+  <div class="row stat" style="margin-bottom:6px">
+    <span id="cnt"></span>
+    <button class="noprint" id="allok" style="margin-left:auto">Tümünü “Uygun” yap</button>
+  </div>
+  <div id="list"></div>
+</section>
+
+<section>
+  <h2>3. Donatı Metrajı</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Poz</th><th>Ø (mm)</th><th class="num">Adet</th><th class="num">Boy (m)</th><th class="num">Top. boy (m)</th><th class="num">Ağırlık (kg)</th><th></th></tr></thead>
+    <tbody id="mt"></tbody>
+    <tfoot><tr><td colspan="4" class="sum">Toplam</td><td class="num sum" id="mtL">0</td><td class="num sum" id="mtW">0</td><td></td></tr></tfoot>
+  </table></div>
+  <div class="row noprint" style="margin-top:8px"><button id="addRow">+ Satır ekle</button>
+  <span class="stat">Birim ağırlık = Ø² / 162 (kg/m)</span></div>
+  <div class="stat" id="byDia" style="margin-top:8px"></div>
+</section>
+
+<section class="noprint">
+  <h2>4. Hızlı Hesap</h2>
+  <div class="grid">
+    <label>Ø (mm)<select id="hd"></select></label>
+    <label>Bindirme koşulu
+      <select id="ha"><option value="1.0">α₁=1.0 · Kenetlenme / kesit ≤%50 ekli</option><option value="1.25">α₁=1.25 (TS 500, ekli oran fazla)</option><option value="1.5">α₁=1.5 (Kolon/perde bindirmesi, TBDY)</option></select></label>
+    <label>Etriye Ø (mm)<select id="he"><option>8</option><option selected>10</option><option>12</option></select></label>
+  </div>
+  <div class="out" id="hout"></div>
+  <p class="stat">lb = 0,12·(f<sub>yd</sub>/f<sub>ctd</sub>)·Ø ≥ 20Ø · lo = α₁·lb · Etriye kancası 135°, düz kısım ≥ max(10Ø<sub>e</sub>, 100 mm). Değerler ön kontrol içindir; nihai karar statik projeye göredir.</p>
+</section>
+
+<section>
+  <h2>5. Sonuç</h2>
+  <div class="row" style="margin-bottom:10px">
+    <span>Durum:</span><span id="res" class="badge b-pend">Bekliyor</span>
+    <span class="stat" id="resTxt"></span>
+  </div>
+  <label>Eksikler / Talimatlar<textarea data-k="eksik" placeholder="Örn. B-3 aksı kiriş paspayı takozları eksik, döküm öncesi tamamlanacak."></textarea></label>
+  <div class="grid" style="margin-top:10px">
+    <label>Karar
+      <select data-k="karar" id="karar"><option value="">— seçiniz —</option><option value="onay">Dökümüne izin verilir</option><option value="sartli">Eksikler giderilince izin verilir</option><option value="ret">Dökümüne izin verilmez</option></select></label>
+    <label>Şantiye şefi<input data-k="sef"></label>
+    <label>Yapı denetim<input data-k="yd"></label>
+  </div>
+  <div class="row noprint" style="margin-top:12px">
+    <button class="pri" id="save">Kaydet</button>
+    <button id="print" class="localonly">Yazdır / PDF</button>
+    <button id="neu">Yeni form</button>
+  </div>
+</section>
+
+<section class="noprint">
+  <h2>6. Kayıtlı Kontroller</h2>
+  <div class="tw"><table><thead><tr><th>Tarih</th><th>Proje</th><th>Blok/Kat</th><th>Eleman</th><th>Aks</th><th>Karar</th><th class="num">kg</th><th></th></tr></thead><tbody id="rec"></tbody></table></div>
+  <div class="row" style="margin-top:8px"><button id="csvcp">CSV kopyala (Excel'e yapıştır)</button><button id="csv" class="localonly">CSV indir</button></div>
+</section>
+</main>
+
+<script>
+const DIAS=[8,10,12,14,16,18,20,22,25,28,32];
+const COMMON=[
+ ["Donatı çapları ve adetleri statik projeye uygun","Pafta ile tek tek karşılaştır"],
+ ["Donatı aralıkları projeye uygun","Boyuna ve enine aralık"],
+ ["Paspayı mesafesi uygun ve takozlar yeterli","Plastik/beton takoz, sıklık ~1 m"],
+ ["Bindirme (ek) boyları yeterli ve aynı kesitte toplanmamış","Bkz. Hızlı Hesap"],
+ ["Donatı temiz (pas tabakası, yağ, çamur, kalıp yağı yok)",""],
+ ["Bağ telleri yeterli, donatı döküm sırasında kaymayacak",""],
+ ["Kalıp içi temiz, talaş/tel/çivi artığı yok",""],
+ ["Tesisat boşlukları, filizler ve ankrajlar yerinde","Elektrik, mekanik, ankraj plakaları"],
+];
+const SPEC={
+ "Temel (radye/sürekli)":[["Alt-üst donatı arası sehpalar yeterli ve sağlam",""],["Grobeton/yalıtım üzerinde paspayı ≥ 50 mm",""],["Kolon/perde filizleri doğru konumda ve etriyeli",""]],
+ "Kolon":[["Sarılma bölgesinde etriye sıklaştırması yapılmış","Uç bölgeler ve kiriş-kolon birleşimi"],["Etriye ve çiroz kancaları 135°, düz kısım ≥ 10Ø",""],["Boyuna donatı ekleri kolon orta bölgesinde",""],["Kolon-kiriş birleşim bölgesinde etriye devam ediyor",""]],
+ "Perde":[["Perde uç bölgesi (başlık) donatısı ve etriyeleri projeye uygun",""],["Gövde yatay/düşey donatı ve çirozlar yeterli",""],["Perde ek bölgesi ve filizler doğru",""]],
+ "Kiriş":[["Mesnet bölgesinde etriye sıklaştırması yapılmış","Kolon yüzünden itibaren 2h"],["Etriye kancaları 135°, düz kısım ≥ 10Ø",""],["Pilye/ilave mesnet donatıları doğru yerde",""],["Gövde donatısı (h>600 mm) konmuş",""]],
+ "Döşeme":[["Alt-üst donatı arası sehpa/ayak yeterli",""],["Mesnet ilaveleri ve konsol üst donatıları yerinde",""],["Boşluk çevresi ilave donatıları konmuş",""],["Asmolen/dişli döşemede nervür donatısı uygun",""]],
+ "Merdiven":[["Basamak ve sahanlık donatıları projeye uygun",""],["Kiriş/perdeye ankraj ve filizler yeterli",""]],
+ "İstinat duvarı":[["Toprak tarafı paspayı ≥ 50 mm",""],["Barbakan/drenaj boşlukları bırakılmış",""],["Temel-duvar filizleri ve bindirmeler yeterli",""]],
+};
+const LS="demirKontrol.v1";
+const EMBED=(()=>{try{return window.self!==window.top}catch{return true}})();
+if(EMBED)document.querySelectorAll(".localonly").forEach(e=>e.hidden=true);
+function confirmBtn(b,msg,fn){if(b.dataset.arm){clearTimeout(b._t);delete b.dataset.arm;b.textContent=b.dataset.txt;b.classList.remove("warn");fn();return}
+ b.dataset.txt=b.textContent;b.dataset.arm=1;b.textContent=msg;b.classList.add("warn");b._t=setTimeout(()=>{delete b.dataset.arm;b.textContent=b.dataset.txt;b.classList.remove("warn")},3000)}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let state={info:{},checks:{},notes:{},rows:[]};
+
+function items(){return [...COMMON,...(SPEC[$("#eleman").value]||[])]}
+function renderList(){
+  const L=$("#list");L.innerHTML="";
+  items().forEach(([t,s])=>{
+    const v=state.checks[t]||"";
+    const d=document.createElement("div");d.className="chk"+(v==="no"?" no":"");
+    d.innerHTML=`<div class="t">${t}${s?`<small>${s}</small>`:""}</div>
+      <div class="seg">${[["ok","Uygun"],["no","Değil"],["na","Yok"]].map(([k,l])=>`<button data-v="${k}" class="${v===k?"on":""}">${l}</button>`).join("")}</div>
+      <input class="note" placeholder="Uygunsuzluk açıklaması" value="${(state.notes[t]||"").replace(/"/g,"&quot;")}">`;
+    d.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{state.checks[t]=state.checks[t]===b.dataset.v?"":b.dataset.v;renderList();save0()});
+    d.querySelector(".note").oninput=e=>{state.notes[t]=e.target.value;save0()};
+    L.appendChild(d);
+  });
+  summary();
+}
+function summary(){
+  const it=items().map(x=>state.checks[x[0]]||"");
+  const ok=it.filter(x=>x==="ok").length,no=it.filter(x=>x==="no").length,na=it.filter(x=>x==="na").length,p=it.length-ok-no-na;
+  $("#cnt").textContent=`${ok} uygun · ${no} uygun değil · ${na} yok · ${p} bekliyor`;
+  const r=$("#res");
+  if(no){r.className="badge b-no";r.textContent="Uygun değil";}
+  else if(p){r.className="badge b-pend";r.textContent="Bekliyor";}
+  else{r.className="badge b-ok";r.textContent="Uygun";}
+  $("#resTxt").textContent=no?`${no} madde düzeltilmeli`:p?`${p} madde kontrol edilmedi`:"Tüm maddeler tamam";
+}
+
+const w=d=>d*d/162;
+function renderRows(){
+  const T=$("#mt");T.innerHTML="";
+  state.rows.forEach((r,i)=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td><input value="${r.poz||""}" data-f="poz" style="width:60px"></td>
+     <td><select data-f="d">${DIAS.map(d=>`<option ${+r.d===d?"selected":""}>${d}</option>`).join("")}</select></td>
+     <td><input type="number" min="0" class="num" data-f="n" value="${r.n||""}" style="width:70px"></td>
+     <td><input type="number" min="0" step="0.01" class="num" data-f="l" value="${r.l||""}" style="width:80px"></td>
+     <td class="num"></td><td class="num"></td><td><button title="Sil">×</button></td>`;
+    tr.querySelectorAll("[data-f]").forEach(e=>e.oninput=()=>{r[e.dataset.f]=e.value;calcRows();save0()});
+    tr.querySelector("button").onclick=()=>{state.rows.splice(i,1);renderRows();save0()};
+    T.appendChild(tr);
+  });
+  calcRows();
+}
+function calcRows(){
+  let L=0,W=0;const by={};
+  [...$("#mt").rows].forEach((tr,i)=>{const r=state.rows[i];const tl=(+r.n||0)*(+r.l||0),kg=tl*w(+r.d||0);
+    tr.cells[4].textContent=tl.toFixed(2);tr.cells[5].textContent=kg.toFixed(1);L+=tl;W+=kg;if(kg)by[r.d]=(by[r.d]||0)+kg});
+  $("#mtL").textContent=L.toFixed(2);$("#mtW").textContent=W.toFixed(1);
+  $("#byDia").textContent=Object.keys(by).length?"Çapa göre: "+Object.entries(by).sort((a,b)=>a[0]-b[0]).map(([d,k])=>`Ø${d}: ${k.toFixed(1)} kg`).join(" · "):"";
+  return W;
+}
+
+function calcLap(){
+  const d=+$("#hd").value,a=+$("#ha").value,e=+$("#he").value;
+  const fck=+$("#beton").value.slice(1),fy=$('[data-k=celik]').value==="B500C"?500:420;
+  const fyd=fy/1.15,fctd=0.35*Math.sqrt(fck)/1.5;
+  const lb=Math.max(0.12*fyd/fctd*d,20*d),lo=a*lb,hook=Math.max(10*e,100);
+  const r5=x=>Math.ceil(x/50)*50;
+  $("#hout").innerHTML=`Kenetlenme lb ≈ <b>${r5(lb)} mm</b> (${(lb/d).toFixed(0)}Ø) · Bindirme lo ≈ <b>${r5(lo)} mm</b> · Ø${d} birim ağırlık <b>${w(d).toFixed(3)} kg/m</b> · Etriye kanca düz kısmı ≥ <b>${hook} mm</b><br><span class="stat">${$("#beton").value} / ${fy===500?"B500C":"B420C"} · f<sub>yd</sub>=${fyd.toFixed(0)} MPa, f<sub>ctd</sub>=${fctd.toFixed(2)} MPa</span>`;
+}
+
+function readInfo(){$$("[data-k]").forEach(e=>state.info[e.dataset.k]=e.value)}
+function writeInfo(){$$("[data-k]").forEach(e=>{if(state.info[e.dataset.k]!=null)e.value=state.info[e.dataset.k]})}
+function save0(){readInfo();store.set(LS+".draft",state)}
+function blank(){state={info:{tarih:new Date().toISOString().slice(0,10),beton:"C30",celik:"B420C",eleman:"Kolon",kontrol:state.info?.kontrol||"",proje:state.info?.proje||""},checks:{},notes:{},rows:[{poz:"1",d:16,n:"",l:""}]}}
+
+const KAR={onay:"İzin verildi",sartli:"Şartlı",ret:"Ret","":"—"};
+function renderRec(){
+  const R=store.get(LS+".records",[]),T=$("#rec");T.innerHTML="";
+  if(!R.length){T.innerHTML=`<tr><td colspan="8" class="stat">Henüz kayıt yok</td></tr>`;return}
+  R.forEach((x,i)=>{const tr=document.createElement("tr");const f=x.info;
+    tr.innerHTML=`<td>${f.tarih||""}</td><td>${f.proje||""}</td><td>${[f.blok,f.kat].filter(Boolean).join(" / ")}</td><td>${f.eleman||""}</td><td>${f.aks||""}</td><td>${KAR[f.karar||""]}</td><td class="num">${(x.kg||0).toFixed(0)}</td>
+    <td class="row" style="flex-wrap:nowrap"><button>Aç</button><button title="Sil">×</button></td>`;
+    const [o,d]=tr.querySelectorAll("button");
+    o.onclick=()=>{state=JSON.parse(JSON.stringify(x));delete state.kg;state.id=x.id;load();window.scrollTo(0,0)};
+    d.onclick=()=>confirmBtn(d,"Sil?",()=>{R.splice(i,1);store.set(LS+".records",R);renderRec()});
+    T.appendChild(tr)});
+}
+function load(){writeInfo();renderList();renderRows();calcLap()}
+
+$("#hd").innerHTML=DIAS.map(d=>`<option ${d===16?"selected":""}>${d}</option>`).join("");
+["#hd","#ha","#he","#beton","[data-k=celik]"].forEach(s=>$(s).addEventListener("change",calcLap));
+$("#eleman").addEventListener("change",()=>{save0();renderList()});
+$$("[data-k]").forEach(e=>e.addEventListener("input",save0));
+$("#addRow").onclick=()=>{const last=state.rows.at(-1);state.rows.push({poz:String(state.rows.length+1),d:last?.d||16,n:"",l:""});renderRows();save0()};
+$("#allok").onclick=()=>{items().forEach(([t])=>{if(!state.checks[t])state.checks[t]="ok"});renderList();save0()};
+$("#print").onclick=()=>window.print();
+$("#neu").onclick=e=>confirmBtn(e.target,"Emin misiniz? Tekrar basın",()=>{blank();load();save0()});
+$("#save").onclick=()=>{
+  readInfo();const R=store.get(LS+".records",[]);
+  const rec={...JSON.parse(JSON.stringify(state)),kg:calcRows(),id:state.id||Date.now()};
+  const i=R.findIndex(x=>x.id===rec.id);if(i>=0)R[i]=rec;else R.unshift(rec);
+  state.id=rec.id;store.set(LS+".records",R);save0();renderRec();
+  const b=$("#save");b.textContent="Kaydedildi ✓";setTimeout(()=>b.textContent="Kaydet",1500);
+};
+function csvText(){
+  const R=store.get(LS+".records",[]);const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const lines=[["Tarih","Proje","Blok","Kat","Eleman","Aks","Beton","Çelik","Kontrol eden","Uygunsuz madde","Karar","Eksikler","Toplam kg"].map(q).join(";")];
+  R.forEach(x=>{const f=x.info;const no=Object.entries(x.checks).filter(([,v])=>v==="no").map(([k])=>k+(x.notes[k]?` (${x.notes[k]})`:"")).join(" | ");
+    lines.push([f.tarih,f.proje,f.blok,f.kat,f.eleman,f.aks,f.beton,f.celik,f.kontrol,no,KAR[f.karar||""],f.eksik,(x.kg||0).toFixed(1)].map(q).join(";"))});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+lines.join("\n")],{type:"text/csv"}));a.download="demir-kontrol.csv";a.click();
+};
+
+const d=store.get(LS+".draft",null);if(d&&d.info)state=d;else blank();
+load();renderRec();
+</script>
+</body>
+</html>
